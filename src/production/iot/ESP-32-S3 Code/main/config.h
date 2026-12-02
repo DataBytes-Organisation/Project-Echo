@@ -12,6 +12,23 @@
 // so this leaves generous headroom for a weak signal.
 #define MQTT_NETWORK_TIMEOUT_MS  30000
 
+// ---------------- I2C pins ----------------
+// Shared I2C bus for the MAX17048 and future INA219 monitoring.
+#define I2C_SDA_PIN      41
+#define I2C_SCL_PIN      42
+#define I2C_FREQUENCY    100000
+
+// ---------------- Battery monitoring (MAX17048) ----------------
+// 1 = enable battery voltage and state-of-charge monitoring.
+// 0 = disable battery monitoring for testing without the fuel gauge.
+#define BATTERY_MONITOR_ENABLED    1
+
+// Time between battery readings.
+#define BATTERY_READ_INTERVAL_MS   5000
+
+// Allow the gauge to settle after initialisation.
+#define BATTERY_SETTLE_TIME_MS      2000
+
 // ---------------- Mic pins (validated on your board) ----------------
 #define I2S_WS_PIN   15
 #define I2S_SCK_PIN  16

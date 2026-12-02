@@ -1,4 +1,5 @@
 #include <WiFi.h>
+#include <Wire.h>
 #include <time.h>
 #include <sys/time.h>           // gettimeofday() - same clock as time.h, but
                                 // with the microseconds the new format needs
@@ -9,6 +10,8 @@
 #include "mic.h"
 #include "wav.h"
 #include "power_placeholders.h"
+#include "battery.h"
+
 
 // ===========================================================================
 // ESP32-S3 -> MQTT audio node
@@ -428,6 +431,17 @@ void setup() {
                 GATE_LOG_ONLY ? "LOGGING ONLY (publishing everything)" : "active");
   Serial.flush();
 
+  
+  // ---------------- I2C initialisation ----------------
+  if (Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQUENCY)) {
+    Serial.println("[i2c] Bus initialised");
+
+    startBatteryMonitor();
+  } else {
+    Serial.println("[i2c] Bus initialisation failed");
+  }
+
+
   // wavBuffer holds [header][PCM] contiguously; the mic records straight
   // into the PCM part, so the WAV never needs assembling or copying.
   size_t wavBytes  = WAV_HEADER_BYTES + (size_t)RECORD_SAMPLES * sizeof(int16_t);
@@ -489,7 +503,12 @@ void loop() {
   // FreeRTOS task and handles keepalive and reconnection itself.
   uint32_t cycleStart = millis();
 
+  // ---------------- 1 cycle: record -> gate -> maybe publish ----------------
   captureAndPublish();
+
+  // ---------------- Battery monitoring ----------------
+  updateBatteryMonitor();
+
 
   // CYCLE_PERIOD_MS is a period, not a gap: the wait absorbs however long
   // recording and publishing took, so clips start on a steady beat.

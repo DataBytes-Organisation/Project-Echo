@@ -4,6 +4,8 @@
 // ===========================================================================
 // power_placeholders.h
 //
+// Battery monitoring is implemented separately in battery.h.
+//
 // Stubs so the sketch compiles and runs while the power and cellular work is
 // still owned by someone else. Each one prints and returns success.
 //
@@ -26,11 +28,6 @@ static inline bool connectSolar() {
 static inline bool connect4G() {
   Serial.println("[power] connect4G() placeholder - using WiFi for now");
   return true;
-}
-
-// Returns battery percentage, or -1 when unknown.
-static inline int batteryPercent() {
-  return -1;
 }
 
 // Real version should configure the wake source and call
