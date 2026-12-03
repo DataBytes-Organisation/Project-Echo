@@ -84,7 +84,7 @@
 # Default owner — fallback for anything not matched by a more specific rule.
 # Uses each team's lead (Project Lead + the three team senior leads).
 # ---------------------------------------------------------------------------
-*                                           @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
+*                                           @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # Krish-structure tree defaults (production / prototypes split) — added during
@@ -95,80 +95,80 @@
 # with a reviewer instead of the default owners.
 # ---------------------------------------------------------------------------
 # prototypes/ defaults to Engine (research); per-team overrides follow.
-/src/prototypes/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/prototypes/backend/            @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/src/prototypes/hmi/                @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379
-/src/prototypes/iot/                @nick-mccallum @hashmeet-singh-dhillon @s225522532 @s224422607 @s226058031
+/src/prototypes/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/prototypes/backend/            @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/src/prototypes/hmi/                @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379 @Alexander-Petkovski
+/src/prototypes/iot/                @nick-mccallum @hashmeet-singh-dhillon @s225522532 @s224422607 @s226058031 @Alexander-Petkovski
 # data_tools/ (data processing + helper scripts) — Engine.
-/src/data_tools/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
+/src/data_tools/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
 # deployment/ (docker + kubernetes assets) — Backend.
-/src/deployment/                    @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
+/src/deployment/                    @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
 # tests/ — shared across the four team leads.
-/src/tests/                         @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
+/src/tests/                         @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # Backend team
 # ---------------------------------------------------------------------------
-/src/production/backend/                       @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/src/production/infrastructure/mongodb/                   @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/src/production/infrastructure/mqtt-server/               @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/src/deployment/docker/docker-compose.yml         @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/src/deployment/docker/docker-compose.test.yml    @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/.github/workflows/                        @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/docs/architecture/PORTS.md                             @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/docs/team-guides/INSTALL.md                           @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/docs/architecture/Dockerfile_Optimization_Guide.md     @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
-/models-and-data/test_fixtures/                       @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham
+/src/production/backend/                       @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/src/production/infrastructure/mongodb/                   @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/src/production/infrastructure/mqtt-server/               @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/src/deployment/docker/docker-compose.yml         @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/src/deployment/docker/docker-compose.test.yml    @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/.github/workflows/                        @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/docs/architecture/PORTS.md                             @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/docs/team-guides/INSTALL.md                           @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/docs/architecture/Dockerfile_Optimization_Guide.md     @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
+/models-and-data/test_fixtures/                       @s225039013 @s224876985 @s225784013 @s225077399 @s225640432 @s225712174 @jay-gorisetty @sabita-bhandari @nguyen-gia-khang-trieu @jayden-borg @jamie-zhi @thomas-pham @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # Engine team
 # ---------------------------------------------------------------------------
-/src/production/engine/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/production/simulator/                 @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/production/infrastructure/store/                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/data_tools/data_scripts/              @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/production/infrastructure/echo/                                 @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/docs/architecture/Engine_Documentation.md              @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/docs/research/experiments/                         @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/docs/research/                            @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/prototypes/engine/benchmarking/                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/src/data_tools/training/                         @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/.dvc/                                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/.dvcignore                                @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/requirements.txt                          @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/setup.py                                  @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/models-and-data/samples/                             @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
-/models-and-data/weather/                             @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659
+/src/production/engine/                    @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/production/simulator/                 @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/production/infrastructure/store/                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/data_tools/data_scripts/              @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/production/infrastructure/echo/                                 @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/docs/architecture/Engine_Documentation.md              @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/docs/research/experiments/                         @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/docs/research/                            @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/prototypes/engine/benchmarking/                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/src/data_tools/training/                         @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/.dvc/                                     @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/.dvcignore                                @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/requirements.txt                          @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/setup.py                                  @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/models-and-data/samples/                             @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
+/models-and-data/weather/                             @krish-warnakulasuriya @dinal-fernando @sriram-bharadwaz @manisha-choudhry @oh-fu-sheng @kiernan-nguyen @raveesha-somawansa @siva-manoj-nekkanti @nolan-nguyen @deepanshi-kathpal @s225565588 @s225794722 @s224136322 @s225716349 @s224781659 @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # HMI team
 # ---------------------------------------------------------------------------
-/src/production/hmi/                       @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379
-/models-and-data/design/                              @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379
-/models-and-data/assets/                              @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379
+/src/production/hmi/                       @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379 @Alexander-Petkovski
+/models-and-data/design/                              @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379 @Alexander-Petkovski
+/models-and-data/assets/                              @balaseiteja-ganesu @alexander-petkvovski @kan-do @kim-guech-taing @oh-wen-yi @vamshi-gollapelly @s224313679 @s225136379 @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # IoT team
 # ---------------------------------------------------------------------------
-/src/production/iot/                       @nick-mccallum @hashmeet-singh-dhillon @s225522532 @s224422607 @s226058031
+/src/production/iot/                       @nick-mccallum @hashmeet-singh-dhillon @s225522532 @s224422607 @s226058031 @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # Cross-team API routers — Backend owns the router layer, but the team the
 # route talks to should also sign off on contract changes. Assigned to each
 # involved team's lead to keep the required-reviewer set small.
 # ---------------------------------------------------------------------------
-/src/production/backend/app/routers/engine.py  @s225039013 @krish-warnakulasuriya
-/src/production/backend/app/routers/hmi.py     @s225039013 @balaseiteja-ganesu
-/src/production/backend/app/routers/iot.py     @s225039013 @nick-mccallum
-/src/production/backend/app/routers/sim.py     @s225039013 @krish-warnakulasuriya
+/src/production/backend/app/routers/engine.py  @s225039013 @krish-warnakulasuriya @Alexander-Petkovski
+/src/production/backend/app/routers/hmi.py     @s225039013 @balaseiteja-ganesu @Alexander-Petkovski
+/src/production/backend/app/routers/iot.py     @s225039013 @nick-mccallum @Alexander-Petkovski
+/src/production/backend/app/routers/sim.py     @s225039013 @krish-warnakulasuriya @Alexander-Petkovski
 
 # ---------------------------------------------------------------------------
 # Shared / all-teams documents — assigned to each team's lead (Engine /
 # Backend / HMI / IoT) rather than every member.
 # ---------------------------------------------------------------------------
-/README.md                                 @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
-/docs/team-guides/REQUIREMENTS.md                      @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
-/docs/team-guides/sprints/                             @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
-/docs/team-guides/tasks/                               @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
-/tutorials/                           @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum
-/src/data_tools/utils/                            @krish-warnakulasuriya @s225039013
+/README.md                                 @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
+/docs/team-guides/REQUIREMENTS.md                      @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
+/docs/team-guides/sprints/                             @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
+/docs/team-guides/tasks/                               @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
+/tutorials/                           @krish-warnakulasuriya @s225039013 @balaseiteja-ganesu @nick-mccallum @Alexander-Petkovski
+/src/data_tools/utils/                            @krish-warnakulasuriya @s225039013 @Alexander-Petkovski
