@@ -1,0 +1,86 @@
+{
+  "run_date_melbourne": "2026-12-02",
+  "host": "srv77",
+  "model_commit": "bcfa87148ceb34886e3700979298a153a082d6da",
+  "model_sha256": "81169b254b9adfb5ebf0a2651b0b4a2e0fefdc0f857b314bacbfa57ddde2b50f",
+  "dataset": {
+    "archive_file": "cleaned_dataset.zip",
+    "archive_sha256": "edb596576fe9fee36ac049ca8b88fa0c8b36b31e0b8bbe18727357997580f14d",
+    "heldout_manifest_sha256": "3bb017abc94d414209772c16dfd2c37a2e440cf611e73aa97d83df743ba2177e",
+    "baseline_manifest_sha256": "76cd6a19958ecbbac2bd257714dddbc58c7fb9abe2769d418913e4ace79544c9",
+    "split_manifest_sha256": "8c50d3d0fe508056c17f988760117f6a1a7aa00087293c73201aa3292263ce5d",
+    "manifest_total": 737,
+    "hash_verified_matches": 710,
+    "unique_matched_species": 119,
+    "unmatched": 27,
+    "unmatched_with_source_path_present": 0,
+    "missing_by_bucket": {
+      "project_echo_bucket_3": 27
+    },
+    "archive_duplicate_matches_ignored": 0,
+    "split_counts": {
+      "fit": 355,
+      "eval": 355
+    },
+    "split_seed": 42,
+    "split_method": "per-species randomized halves with balanced allocation of odd counts"
+  },
+  "fit_objective": "multiclass negative log-likelihood",
+  "ece_bins": 15,
+  "temperature": 0.7346975980218787,
+  "preprocess_errors": [],
+  "runtime": {
+    "ai-edge-litert": "2.4.1",
+    "librosa": "0.11.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "historical_prediction_comparison": {
+    "matched_archived_predictions": 710,
+    "top_1_label_agreement": 1.0,
+    "mean_abs_confidence_difference": 4.836337978097624e-07,
+    "max_abs_confidence_difference": 1.5061711596264793e-05
+  },
+  "fit": {
+    "clips": 355,
+    "species": 113,
+    "before": {
+      "ece": 0.058389457572565306,
+      "accuracy": 0.952112676056338,
+      "correct": 338,
+      "mean_confidence": 0.9023204230039514,
+      "brier": 0.06862613376023201,
+      "nll": 0.2288216647440227
+    },
+    "after": {
+      "ece": 0.02270448910691259,
+      "accuracy": 0.952112676056338,
+      "correct": 338,
+      "mean_confidence": 0.9530347741838989,
+      "brier": 0.060871203773578984,
+      "nll": 0.19369314884853253
+    },
+    "ece_change": -0.035684968465652715
+  },
+  "evaluation": {
+    "clips": 355,
+    "species": 111,
+    "before": {
+      "ece": 0.06555020271005789,
+      "accuracy": 0.9605633802816902,
+      "correct": 341,
+      "mean_confidence": 0.9029577454503427,
+      "brier": 0.06089063639242463,
+      "nll": 0.1825418448833776
+    },
+    "after": {
+      "ece": 0.029733605397627774,
+      "accuracy": 0.9605633802816902,
+      "correct": 341,
+      "mean_confidence": 0.9535666789720784,
+      "brier": 0.04949368365697205,
+      "nll": 0.13052745115421688
+    },
+    "ece_change": -0.035816597312430115
+  }
+}
