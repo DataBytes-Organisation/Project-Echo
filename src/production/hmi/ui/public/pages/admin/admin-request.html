@@ -129,10 +129,24 @@
 
       const options = document.createElement('div');
       options.classList.add('dropdown-options');
-      options.innerHTML = `
-        <button class="approve-btn" data-request-id="${requestId}" data-animal="${animal}" data-to="${modified}">Approve</button>
-        <button class="deny-btn" data-request-id="${requestId}">Deny</button>
-      `;
+
+      // requestId, animal and modified are stored user input. Setting them with
+      // setAttribute keeps a value containing a quote or a tag inside the attribute
+      // instead of letting it close the tag and inject markup.
+      const approve = document.createElement('button');
+      approve.className = 'approve-btn';
+      approve.setAttribute('data-request-id', requestId ?? '');
+      approve.setAttribute('data-animal', animal ?? '');
+      approve.setAttribute('data-to', modified ?? '');
+      approve.textContent = 'Approve';
+      options.appendChild(approve);
+
+      const deny = document.createElement('button');
+      deny.className = 'deny-btn';
+      deny.setAttribute('data-request-id', requestId ?? '');
+      deny.textContent = 'Deny';
+      options.appendChild(deny);
+
       dropdown.appendChild(options);
 
       return dropdown;
@@ -165,27 +179,53 @@
         data.forEach(item => {
           const row = document.createElement('tr');
 
-          row.innerHTML = `
-            <td>${item._id}</td>
-            <td>
-              <div class="dropdown">
-                <button class="dropdown-toggle btn-small" data-user-id="${item.username}">
-                  ${item.username}
-                </button>
-                <div class="dropdown-menu" style="display: none;">
-                  <button class="dropdown-item suspend-btn" data-user-id="${item.username}">Suspend</button>
-                  <button class="dropdown-item ban-btn" data-user-id="${item.username}">Ban</button>
-                </div>
-              </div>
-            </td>
-            <td>${item.animal}</td>
-            <td>${item.requestingToChange}</td>
-            <td>${item.initial}</td>
-            <td>${item.modified}</td>
-            <td>${item.source}</td>
-            <td>${item.date}</td>
-            <td></td>
-          `;
+          // Every value below is stored user input coming back from the API, so it is
+          // written with textContent and setAttribute rather than interpolated into
+          // innerHTML. A username or animal name containing markup is now shown as
+          // text instead of being parsed. Only admins load this page.
+          const cell = value => {
+            const td = document.createElement('td');
+            td.textContent = value ?? '';
+            return td;
+          };
+
+          const username = item.username ?? '';
+
+          row.appendChild(cell(item._id));
+
+          const userCell = document.createElement('td');
+          const dropdown = document.createElement('div');
+          dropdown.className = 'dropdown';
+
+          const toggle = document.createElement('button');
+          toggle.className = 'dropdown-toggle btn-small';
+          toggle.setAttribute('data-user-id', username);
+          toggle.textContent = username;
+          dropdown.appendChild(toggle);
+
+          const menu = document.createElement('div');
+          menu.className = 'dropdown-menu';
+          menu.style.display = 'none';
+
+          [['suspend-btn', 'Suspend'], ['ban-btn', 'Ban']].forEach(([cls, label]) => {
+            const action = document.createElement('button');
+            action.className = 'dropdown-item ' + cls;
+            action.setAttribute('data-user-id', username);
+            action.textContent = label;
+            menu.appendChild(action);
+          });
+
+          dropdown.appendChild(menu);
+          userCell.appendChild(dropdown);
+          row.appendChild(userCell);
+
+          row.appendChild(cell(item.animal));
+          row.appendChild(cell(item.requestingToChange));
+          row.appendChild(cell(item.initial));
+          row.appendChild(cell(item.modified));
+          row.appendChild(cell(item.source));
+          row.appendChild(cell(item.date));
+          row.appendChild(document.createElement('td'));
 
           dataBody.appendChild(row);
 

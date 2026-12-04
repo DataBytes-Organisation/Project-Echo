@@ -47,9 +47,15 @@ describe('getApiErrorMessage - safe user-facing messages', () => {
     expect(msg).toMatch(/timed out/i);
   });
 
-  it('gives an authorisation message for 401/403, without leaking backend detail', () => {
+  it('tells the user their session has expired for 401, without leaking backend detail', () => {
     const msg = getApiErrorMessage({ response: { status: 401 } });
-    expect(msg).toMatch(/session has expired|log in again/i);
+    expect(msg).toMatch(/session has expired/i);
+  });
+
+  it('points 403 at an administrator, without leaking backend detail', () => {
+    const msg = getApiErrorMessage({ response: { status: 403 } });
+    expect(msg).toMatch(/administrator/i);
+    expect(msg).not.toMatch(/budget|forbidden/i);
   });
 
   it('gives a not-found message for 404', () => {
@@ -57,9 +63,14 @@ describe('getApiErrorMessage - safe user-facing messages', () => {
     expect(msg).toMatch(/not found/i);
   });
 
-  it('gives a generic server-unavailable message for 5xx, not the raw stack trace', () => {
+  it('gives a service-unavailable message for 503, not the raw stack trace', () => {
     const msg = getApiErrorMessage({ response: { status: 503 } });
     expect(msg).toMatch(/temporarily unavailable/i);
+  });
+
+  it('gives a generic server-unavailable message for other 5xx, not the raw stack trace', () => {
+    const msg = getApiErrorMessage({ response: { status: 500 } });
+    expect(msg).toMatch(/server is currently unavailable/i);
   });
 
   it('falls back to the error message for anything else', () => {
