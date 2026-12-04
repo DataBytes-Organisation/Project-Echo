@@ -1,9 +1,15 @@
 /**
  * Sensor Health page tests that assert shown content, not private helpers.
  *
- * The page scripts are classic browser files, so we load them into a minimal
- * document stub, seed /sensors responses, and check the rendered table / detail
- * text a user would see.
+ * We load the page scripts into a minimal document stub, seed /sensors
+ * responses, and check the rendered table / detail text a user would see.
+ *
+ * script.js is an ES module: it imports the shared API client from
+ * /js/routes.js and getApiErrorMessage from /js/HMI-utils.js. vm.runInContext
+ * compiles source as a classic script, which cannot parse an import statement,
+ * so we strip the import statements and supply those names on the context
+ * instead. The stubs read through the same seeded fetch as before, so what each
+ * test feeds the page is unchanged.
  */
 
 import assert from "node:assert/strict";
@@ -12,6 +18,7 @@ import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { getApiErrorMessage } from "../../js/HMI-utils.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scriptPath = path.join(here, "script.js");
@@ -206,6 +213,38 @@ async function settle() {
   }
 }
 
+// vm.runInContext cannot parse an import statement, so remove them and let the
+// context supply the imported names. Only matches imports at the start of a
+// line, which is where the page scripts declare theirs.
+function stripEsImports(source) {
+  return source.replace(/^import\s[\s\S]*?from\s*["'][^"']+["'];?[ \t]*$/gm, "");
+}
+
+// Stand-ins for the shared API client. Each one reads through the seeded fetch
+// the test already provides and returns the { data } shape the page expects
+// from routes.js, so the page code under test is exercised unchanged.
+function sharedClientStubs(fetchImpl) {
+  const read = async (url) => ({ data: await (await fetchImpl(url)).json() });
+  return {
+    getApiErrorMessage,
+    retrieveSensorUpdates: () => read("/sensors/updates"),
+    retrieveSensorAlerts: () => read("/sensors/alerts"),
+    retrieveRecentReboots: (limit = 50) => read(`/sensors/reboots/recent?limit=${limit}`),
+    retrieveSensorSettings: () => read("/sensors/__default__/settings"),
+    updateSensorSettings: () => read("/sensors/__default__/settings"),
+    rebootSensor: (sensorId) => read(`/sensors/${encodeURIComponent(sensorId)}/reboot`),
+  };
+}
+
+async function runPageScript(context) {
+  const httpClient = await readFile(httpClientPath, "utf8");
+  const source = await readFile(scriptPath, "utf8");
+  vm.createContext(context);
+  vm.runInContext("const pageState = createAdminPageState(); pageState.resetPageState();", context);
+  vm.runInContext(stripEsImports(httpClient), context, { filename: "http-client.js" });
+  vm.runInContext(stripEsImports(source), context, { filename: "script.js" });
+}
+
 async function loadDashboardPage({ items, pathname = "/admin/sensor-health.html" }) {
   const { document, elements } = buildDocument([
     "sensor-overview-tbody",
@@ -262,16 +301,12 @@ async function loadDashboardPage({ items, pathname = "/admin/sensor-health.html"
       showError() {},
       hideError() {},
     }),
+    ...sharedClientStubs(fetchImpl),
   };
   context.window = context;
   context.globalThis = context;
 
-  const httpClient = await readFile(httpClientPath, "utf8");
-  const source = await readFile(scriptPath, "utf8");
-  vm.createContext(context);
-  vm.runInContext("const pageState = createAdminPageState(); pageState.resetPageState();", context);
-  vm.runInContext(httpClient, context, { filename: "http-client.js" });
-  vm.runInContext(source, context, { filename: "script.js" });
+  await runPageScript(context);
   await settle();
 
   return { context, elements, document };
@@ -371,16 +406,12 @@ async function loadDeviceDetailPage({ sensorId, detail, pathname }) {
       showError() {},
       hideError() {},
     }),
+    ...sharedClientStubs(fetchImpl),
   };
   context.window = context;
   context.globalThis = context;
 
-  const httpClient = await readFile(httpClientPath, "utf8");
-  const source = await readFile(scriptPath, "utf8");
-  vm.createContext(context);
-  vm.runInContext("const pageState = createAdminPageState(); pageState.resetPageState();", context);
-  vm.runInContext(httpClient, context, { filename: "http-client.js" });
-  vm.runInContext(source, context, { filename: "script.js" });
+  await runPageScript(context);
   await settle();
 
   return { context, elements, document };
