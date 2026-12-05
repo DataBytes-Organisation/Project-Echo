@@ -96,3 +96,43 @@ test("/iot/nodes keeps the session guard before /iot/nodes/:nodeId", async () =>
     assert.deepEqual(await response.json(), { error: "Authentication required." });
   });
 });
+
+// tests/detection-review-routes.test.js loads that route module directly and
+// hands it a fake app. It covers the behaviour well, including the JSON 401
+// for a caller with no session, but it passes whether or not server/app.js
+// ever calls the module. That is how the registration went missing without
+// turning the suite red: the module was correct, nothing wired it up, and the
+// Detection Review page got "Cannot GET" instead of its data.
+//
+// This asks the assembled app what it actually registered, so deleting the
+// require in createApp fails here. It reads the router rather than issuing a
+// request because the route's guard closes over the shared Redis client, and
+// with no Redis running a request sits in connection retries.
+test("detection-review routes are registered on the app, not merely defined", () => {
+  const { createApp } = require("../../server/app");
+  const app = createApp({
+    redisClient: { isOpen: true, async connect() {}, async get() { return null; } },
+    databases: { connect: async () => {} },
+  });
+
+  const router = app._router || app.router;
+  const registered = new Map(
+    router.stack
+      .filter((layer) => layer.route)
+      .map((layer) => [layer.route.path, layer.route.stack.length])
+  );
+
+  for (const path of [
+    "/api/detection-review/detections",
+    "/api/detection-review/detections/:id",
+    "/api/detection-review/detections/:id/similar",
+  ]) {
+    assert.ok(
+      registered.has(path),
+      `${path} is not registered, so a caller gets 404 instead of the page data`
+    );
+    // guard plus handler. One handler would mean the route answers without
+    // checking the session.
+    assert.equal(registered.get(path), 2, `${path} is not behind the session check`);
+  }
+});
