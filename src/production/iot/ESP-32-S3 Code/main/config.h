@@ -29,6 +29,17 @@
 // Allow the gauge to settle after initialisation.
 #define BATTERY_SETTLE_TIME_MS      2000
 
+// ---------------- Power monitoring (INA219) ----------------
+// 1 = enable current and power consumption monitoring.
+// 0 = disable power monitoring when testing without the INA219.
+#define POWER_MONITOR_ENABLED     1
+
+// Default INA219 I2C address.
+#define INA219_ADDRESS            0x40
+
+// Minimum time between power measurements.
+#define POWER_READ_INTERVAL_MS    5000
+
 // ---------------- Mic pins (validated on your board) ----------------
 #define I2S_WS_PIN   15
 #define I2S_SCK_PIN  16
