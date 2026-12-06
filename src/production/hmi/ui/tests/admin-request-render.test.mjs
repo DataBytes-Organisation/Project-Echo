@@ -19,7 +19,7 @@ import path from "node:path";
 import { JSDOM } from "jsdom";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pagePath = path.join(here, "..", "public", "admin", "admin-request.html");
+const pagePath = path.join(here, "..", "public", "pages", "admin", "admin-request.html");
 
 const PAYLOAD = '<img src=x onerror="window.__XSS__ = true">';
 
