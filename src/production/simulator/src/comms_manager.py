@@ -34,6 +34,8 @@ class CommsManager():
         
         self.mqtt_client = paho.Client()
         self.mqtt_client.connect(os.environ['MQTT_CLIENT_URL'], int(os.environ['MQTT_CLIENT_PORT']))
+        # Start paho's background network loop so publishes are actually sent
+        self.mqtt_client.loop_start()
        
         # Load the project echo credentials into a dictionary
         try:
@@ -86,6 +88,20 @@ class CommsManager():
             
         return species_list
  
+    # publish a message and confirm it actually left the client before reporting success
+    def publish_and_confirm(self, topic, payload, timeout=30) -> bool:
+        info = self.mqtt_client.publish(topic, payload)
+        if info.rc != paho.MQTT_ERR_SUCCESS:
+            logger1.error(f'MQTT publish to {topic} failed, rc={info.rc}')
+            print(f'MQTT publish to {topic} failed, rc={info.rc}', flush=True)
+            return False
+        info.wait_for_publish(timeout=timeout)
+        if not info.is_published():
+            logger1.error(f'MQTT publish to {topic} not confirmed within {timeout}s')
+            print(f'MQTT publish to {topic} not confirmed within {timeout}s', flush=True)
+            return False
+        return True
+
     # send a random audio message for the given animal at the predicted lla
     def mqtt_send_random_audio_msg(self, animal, predicted_lla, closest_mic, min_error) -> None:
         
@@ -133,7 +149,8 @@ class CommsManager():
         MQTT_MSG = json.dumps(vocalisation_event)
      
         # publish the audio message on the queue
-        (rc, mid) = self.mqtt_client.publish(os.environ['MQTT_PUBLISH_URL'], MQTT_MSG)
+        if not self.publish_and_confirm(os.environ['MQTT_PUBLISH_URL'], MQTT_MSG):
+            return
         
         logger1.info(f'Vocal message sent {animal.getUUID()} time: {timestamp} species: {species_name}')
         print(f'Vocal message sent {animal.getUUID()} time: {timestamp} species: {species_name}', flush=True)
@@ -144,7 +161,8 @@ class CommsManager():
         #print(msg.payload)
 
         # publish the audio message on the queue
-        (rc, mid) = self.mqtt_client.publish(os.environ['MQTT_PUBLISH_URL'], msg.payload)
+        if not self.publish_and_confirm(os.environ['MQTT_PUBLISH_URL'], msg.payload):
+            return
         
         logger1.info(f'Recording message sent')
         print(f'Recording message sent', flush=True)
