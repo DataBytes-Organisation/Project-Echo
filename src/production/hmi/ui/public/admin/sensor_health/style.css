@@ -160,3 +160,45 @@ a.device-connected-item:hover {
 .alert-bar-value { font-size: 14px; font-weight: 700; text-align: right; }
 
 @media (max-width:960px){ .sidebar{ position:fixed; top:0; bottom:0; left:-260px; transition:left .2s ease; z-index:50; } body.sidebar-open .sidebar{ left:0; } }
+
+/* Sensor Health responsive layout improvement */
+.sensor-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.sensor-page .main {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+}
+
+.sensor-page .dashboard-shell {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px;
+}
+
+.sensor-page .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sensor-page .table {
+  width: 100%;
+  min-width: 1000px;
+}
+
+.sensor-page .table th,
+.sensor-page .table td {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .sensor-page .main,
+  .sensor-page .dashboard-shell {
+    padding: 8px;
+  }
+}

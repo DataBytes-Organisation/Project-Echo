@@ -138,7 +138,8 @@ function formatMinutesAgo(mins) {
 }
 
 function formatLastAudio(item) {
-  if (!item || typeof item !== "object") return "—";
+  if (!item || typeof item !== "object") return "No data";
+
   if (typeof item.lastAudio === "string" && item.lastAudio && item.lastAudio !== "—") {
     return item.lastAudio;
   }
@@ -151,7 +152,7 @@ function formatLastAudio(item) {
     if (!Number.isNaN(parsed.getTime())) return parsed.toLocaleString();
   }
 
-  return "—";
+  return "No data";
 }
 
 function formatLastSeen(item) {
@@ -205,7 +206,7 @@ function formatPercent(value) {
 
 function formatBattery(value) {
   const num = toNumberOrNull(value);
-  if (num === null) return "—";
+  if (num === null) return "No data";
 
   const lowClass = num < 20 ? "battery-low" : "";
   return `<span class="${lowClass}">${num}%</span>`;
@@ -809,7 +810,7 @@ function renderDevicePower(detail) {
 
 function formatTemperature(value) {
   const number = toNumberOrNull(value);
-  return number === null ? "—" : `${number} °C`;
+  return number === null ? "No data" : `${number} °C`;
 }
 
 function renderDeviceComponents(components) {
