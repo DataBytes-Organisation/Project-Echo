@@ -11,6 +11,7 @@
 #include "wav.h"
 #include "power_placeholders.h"
 #include "battery.h"
+#include "power_monitor.h"
 
 
 // ===========================================================================
@@ -436,7 +437,8 @@ void setup() {
   if (Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, I2C_FREQUENCY)) {
     Serial.println("[i2c] Bus initialised");
 
-    startBatteryMonitor();
+    startBatteryMonitor();    //startBatteryMonitor() calls initBatteryMonitor() which initialises the MAX17048
+    startPowerMonitor();      //startPowerMonitor() calls initPowerMonitor() which initialises the INA219
   } else {
     Serial.println("[i2c] Bus initialisation failed");
   }
@@ -506,8 +508,9 @@ void loop() {
   // ---------------- 1 cycle: record -> gate -> maybe publish ----------------
   captureAndPublish();
 
-  // ---------------- Battery monitoring ----------------
+  // ---------------- Battery/device monitoring ----------------
   updateBatteryMonitor();
+  updatePowerMonitor();
 
 
   // CYCLE_PERIOD_MS is a period, not a gap: the wait absorbs however long
