@@ -12,6 +12,23 @@
 // so this leaves generous headroom for a weak signal.
 #define MQTT_NETWORK_TIMEOUT_MS  30000
 
+// ---------------- I2C pins ----------------
+// Shared I2C bus for the MAX17048 and future INA219 monitoring.
+#define I2C_SDA_PIN      41
+#define I2C_SCL_PIN      42
+#define I2C_FREQUENCY    100000
+
+// ---------------- Battery monitoring (MAX17048) ----------------
+// 1 = enable battery voltage and state-of-charge monitoring.
+// 0 = disable battery monitoring for testing without the fuel gauge.
+#define BATTERY_MONITOR_ENABLED    1
+
+// Time between battery readings.
+#define BATTERY_READ_INTERVAL_MS   5000
+
+// Allow the gauge to settle after initialisation.
+#define BATTERY_SETTLE_TIME_MS      2000
+
 // ---------------- Mic pins (validated on your board) ----------------
 #define I2S_WS_PIN   15
 #define I2S_SCK_PIN  16
@@ -22,7 +39,7 @@
 // audio on slot1 with L/R strapped to GND. Reading both and picking the
 // live one sidesteps the legacy driver's left/right polarity quirk.
 //   slot0 = WS-low half-frame, slot1 = WS-high half-frame
-#define MIC_SLOT     1
+#define MIC_SLOT     0
 
 // ---------------- Audio rates ----------------
 // SAMPLE_RATE is what goes in the WAV header and what the Engine expects.
@@ -88,7 +105,7 @@
 
 // ---------------- Test switches ----------------
 // 1 = record and print stats, but never touch WiFi/MQTT.
-#define SKIP_MQTT              0
+#define SKIP_MQTT            0
 
 // 1 = dump the base64 payload to serial between markers, so you can paste
 //     it into `python test_publisher.py decode` and get a WAV without MQTT
