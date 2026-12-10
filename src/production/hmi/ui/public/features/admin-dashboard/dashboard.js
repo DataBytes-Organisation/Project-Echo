@@ -269,7 +269,7 @@ $(function () {
         donationResponse
       ] = await Promise.all([
         fetchJson(
-          "/detections/dashboard-summary?days=8"
+          "/api/dashboard/summary?days=8"
         ),
         fetchJson("/donations")
       ]);

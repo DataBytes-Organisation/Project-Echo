@@ -136,3 +136,34 @@ test("detection-review routes are registered on the app, not merely defined", ()
     assert.equal(registered.get(path), 2, `${path} is not behind the session check`);
   }
 });
+
+// Same reasoning as the detection-review check above. tests/dashboard-routes.test.js
+// exercises the module with a fake app, which passes whether or not createApp
+// calls it, and an unregistered route is exactly how issue #1094 happened.
+test("dashboard summary route is registered on the app, and the page asks for that path", () => {
+  const { createApp } = require("../../server/app");
+  const app = createApp({
+    redisClient: { isOpen: true, async connect() {}, async get() { return null; } },
+    databases: { connect: async () => {} },
+  });
+
+  const router = app._router || app.router;
+  const layer = router.stack.find((l) => l.route && l.route.path === "/api/dashboard/summary");
+
+  assert.ok(layer, "/api/dashboard/summary is not registered, so the dashboard gets 404");
+  assert.equal(layer.route.stack.length, 2, "route is not behind the session check");
+
+  // The 404 in #1094 was a mismatch between caller and server, so pin both ends.
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dashboardJs = fs.readFileSync(
+    path.join(__dirname, "..", "..", "public", "features", "admin-dashboard", "dashboard.js"),
+    "utf8"
+  );
+  assert.match(dashboardJs, /\/api\/dashboard\/summary/, "the page must call the route that exists");
+  assert.doesNotMatch(
+    dashboardJs,
+    /"\/detections\/dashboard-summary/,
+    "the page must not call the HMI path that has no route"
+  );
+});
