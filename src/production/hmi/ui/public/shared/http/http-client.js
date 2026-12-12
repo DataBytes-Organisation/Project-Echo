@@ -71,18 +71,54 @@
   }
 
   /**
+   * Pull a human-readable message out of an error payload.
+   *
+   * Three shapes reach this client, and the previous single expression read only
+   * two of them:
+   *   { detail: "..." }                   FastAPI, what the Backend returns
+   *   { error: "..." }                    middleware/session.js, the 401
+   *   { error: { code, message, ... } }   the HMI's own route bodies
+   *
+   * The third put an object where a string was expected, so the thrown Error
+   * stringified to "[object Object]" and the page showed that to the user
+   * instead of the message the route had written. The HMI's own error bodies are
+   * the shape its pages meet most, so reading it is what lets a page use this
+   * client at all.
+   */
+  function errorMessageFrom(payload) {
+    if (payload === null || payload === undefined) return "";
+    if (typeof payload === "string") return payload;
+    if (typeof payload !== "object") return String(payload);
+
+    const detail = payload.detail;
+    if (typeof detail === "string" && detail) return detail;
+    // FastAPI validation errors put a list of {loc, msg, type} here.
+    if (Array.isArray(detail)) {
+      const first = detail.find((entry) => entry && typeof entry.msg === "string" && entry.msg);
+      if (first) return first.msg;
+    }
+
+    const err = payload.error;
+    if (err && typeof err === "object" && typeof err.message === "string" && err.message) {
+      return err.message;
+    }
+    if (typeof err === "string" && err) return err;
+
+    if (typeof payload.message === "string" && payload.message) return payload.message;
+
+    // Unknown shape: keep the old behaviour rather than discard what arrived.
+    return JSON.stringify(payload);
+  }
+
+  /**
    * Browser-facing helper: returns parsed payload, throws on non-2xx / timeout.
    */
   async function apiFetch(path, options = {}) {
     try {
       const result = await request(path, options);
       if (!result.ok) {
-        const payload = result.data;
-        const detail =
-          payload && typeof payload === "object"
-            ? payload.detail || payload.error || JSON.stringify(payload)
-            : payload;
-        const error = new Error(detail || `Request failed: ${result.status}`);
+        const message = errorMessageFrom(result.data);
+        const error = new Error(message || `Request failed: ${result.status}`);
         error.status = result.status;
         throw error;
       }
@@ -101,5 +137,6 @@
     DEFAULT_TIMEOUT_MS,
     request,
     apiFetch,
+    errorMessageFrom,
   };
 });
