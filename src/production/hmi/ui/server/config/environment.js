@@ -1,4 +1,21 @@
+
 const crypto = require("node:crypto");
+
+function resolveCookieSecret(env = process.env) {
+  if (env.COOKIE_SECRET && env.COOKIE_SECRET.trim()) {
+    return env.COOKIE_SECRET;
+  }
+
+  const nodeEnv = env.NODE_ENV || "development";
+
+  if (nodeEnv !== "development" && nodeEnv !== "test") {
+    throw new Error(
+      "COOKIE_SECRET must be configured outside development and test environments."
+    );
+  }
+
+  return crypto.randomBytes(32).toString("hex");
+}
 
 function loadEnvironment(env = process.env) {
   return {
@@ -6,7 +23,7 @@ function loadEnvironment(env = process.env) {
     apiHost: env.API_HOST || "localhost",
     apiPort: Number(env.API_PORT || 9000),
     clientUrl: env.CLIENT_URL || "http://localhost:3000",
-    cookieSecret: env.COOKIE_SECRET || crypto.randomBytes(32).toString("hex"),
+    cookieSecret: resolveCookieSecret(env),
     redisHost: env.REDIS_HOST || "localhost",
     redisPort: Number(env.REDIS_PORT || 6379),
     mongodbUri: env.MONGODB_URI || `mongodb://${env.DB_HOST || "localhost"}:27017`,
@@ -14,4 +31,4 @@ function loadEnvironment(env = process.env) {
   };
 }
 
-module.exports = { loadEnvironment };
+module.exports = { loadEnvironment, resolveCookieSecret };

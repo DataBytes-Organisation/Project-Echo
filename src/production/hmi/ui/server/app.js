@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const cookieSession = require('cookie-session');
 const helmet = require('helmet');
-const crypto = require('crypto');
+
 const cors = require('cors');
 const axios = require('axios');
 const { MongoClient } = require('mongodb');
@@ -24,6 +24,7 @@ const razorpayPayment = require('./routes/razorpay.routes');
 const rootDirectory = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDirectory, 'public');
 const API_BASE_URL = apiClient.API_BASE_URL;
+const { resolveCookieSecret } = require('./config/environment');
 
 function createApp(dependencies = {}) {
   const app = express();
@@ -51,8 +52,9 @@ function createApp(dependencies = {}) {
   });
 
   app.use(express.json({ limit: '10mb' }));
-  const cookieSecret = process.env.COOKIE_SECRET || crypto.randomBytes(32).toString('hex');
-  // ponytail: ephemeral fallback invalidates sessions on restart; configure COOKIE_SECRET for stable sessions.
+  const cookieSecret =
+    dependencies.config?.cookieSecret ?? resolveCookieSecret();
+
   app.use(
     cookieSession({
       name: 'echo-session',

@@ -136,3 +136,72 @@ test("detection-review routes are registered on the app, not merely defined", ()
     assert.equal(registered.get(path), 2, `${path} is not behind the session check`);
   }
 });
+
+test("session cookie survives app recreation with a stable COOKIE_SECRET", async () => {
+  const { createApp } = require("../../server/app");
+  const { loadEnvironment } = require("../../server/config/environment");
+
+  const env = {
+    NODE_ENV: "production",
+    COOKIE_SECRET: "stable-integration-test-secret",
+  };
+
+  function createTestApp() {
+    const app = createApp({
+      config: loadEnvironment(env),
+      redisClient: {
+        isOpen: true,
+        async connect() {},
+        async get() { return null; },
+      },
+    });
+
+    app.get("/__test/session/create", (req, res) => {
+      req.session.user = "test-user";
+      res.json({ created: true });
+    });
+
+    app.get("/__test/session/check", (req, res) => {
+      res.json({
+        user: req.session.user || null,
+      });
+    });
+
+    return app;
+  }
+
+  let cookieHeader;
+
+  await withServer(createTestApp(), async (baseUrl) => {
+    const response = await fetch(
+      `${baseUrl}/__test/session/create`
+    );
+
+    assert.equal(response.status, 200);
+
+    const cookies = response.headers.getSetCookie();
+
+    assert.ok(cookies.length >= 2);
+
+    cookieHeader = cookies
+      .map((cookie) => cookie.split(";")[0])
+      .join("; ");
+  });
+
+  await withServer(createTestApp(), async (baseUrl) => {
+    const response = await fetch(
+      `${baseUrl}/__test/session/check`,
+      {
+        headers: {
+          Cookie: cookieHeader,
+        },
+      }
+    );
+
+    assert.equal(response.status, 200);
+
+    const body = await response.json();
+
+    assert.equal(body.user, "test-user");
+  });
+});
