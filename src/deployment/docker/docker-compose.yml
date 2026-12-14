@@ -58,6 +58,7 @@ services:
     tty: true
     environment:
       - NODE_ENV=development
+      - COOKIE_SECRET=${COOKIE_SECRET:-}
       - API_HOST=ts-api-cont
       - REDIS_HOST=echo-redis
       - DB_HOST=ts-mongodb-cont

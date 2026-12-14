@@ -42,8 +42,16 @@ and payment settings are read from environment variables by
 
 Runtime notes:
 
-- `COOKIE_SECRET` should be stable and random anywhere sessions must survive
-  a restart.
+- `COOKIE_SECRET` is required outside development and test environments.
+- If `COOKIE_SECRET` is missing or contains only whitespace, production
+  startup fails with a clear configuration error.
+- Development and test environments may use a temporary random secret,
+  but existing sessions will become invalid after a restart.
+- Use a stable, randomly generated `COOKIE_SECRET` to preserve session
+  cookies across restarts and redeployments.
+- Production secrets must be supplied through secure deployment
+  configuration and must never be committed to Git.
+- If `NODE_ENV` is not specified, development behaviour is used.
 - Docker supplies service hostnames such as the Backend, Redis, and MongoDB
   hosts through the container environment.
 - Restart the HMI process after changing `.env`.
@@ -52,7 +60,10 @@ Troubleshooting:
 
 - **Cannot connect to Backend** - confirm the Backend is running and
   `API_HOST`/`API_PORT` point to it.
-- **Sessions reset after restart** - set a stable `COOKIE_SECRET`.
+- **Sessions reset after restart** - configure a stable `COOKIE_SECRET`
+  and ensure the same value is used across restarts.
+- **HMI fails to start due to COOKIE_SECRET** - provide a non-empty
+  `COOKIE_SECRET` through the environment or deployment secret manager.
 - **Payment checkout is unavailable** - confirm the Backend payment provider
   environment is configured, then restart the Backend and HMI.
 - **Changes to `.env` do not appear** - restart the HMI process or
