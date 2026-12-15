@@ -210,16 +210,7 @@ export function applyDetectionSourceFilter(hmiState, filter, options = {}) {
   if (hmiState.detectionSourceStatus) {
     hmiState.detectionSourceStatus.textContent = message;
   }
-  if (
-    hmiState.realDetectionStatus
-    && !options.loading
-    && !options.errorMessage
-    && showReal
-    && next === DETECTION_SOURCE_FILTERS.REAL
-    && countRealMarkers(hmiState) === 0
-  ) {
-    hmiState.realDetectionStatus.textContent = "No real-device detections to show.";
-  }
+
 
   return { filter: next, message, showSim, showReal };
 }
