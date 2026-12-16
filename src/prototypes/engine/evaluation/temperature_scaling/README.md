@@ -73,10 +73,22 @@ NLL and Top-1 (`accuracy`). This CLI replays supplied logits. The archived
 audio command above runs inference. The production service does not load
 these offline artifacts.
 
-The historical `model_commit` identifies the repository revision recorded
-for the model. The model SHA-256 identifies the weights. The recorded run
-date is 2026-12-02 in Melbourne. In the historical 355/355 lists, fit/eval
-counts are 5/5 for `spodov` and 1/0 for `Spilopelia chinensis`.
+### Historical revision and Spotted Dove scoring
+
+In the original run record, `model_commit` (`bcfa871`, 27 September 2026) is
+the reference source revision used to identify the model and preprocessing.
+It is neither the calibration run date (2 December 2026, Melbourne time)
+nor the date the model was merged. The model SHA-256 identifies the exact
+weights. The production preprocessing function has the same Python syntax
+tree at that reference revision and in this PR's baseline.
+
+Spotted Dove has two output labels, `spodov` and `Spilopelia chinensis`.
+It accounts for **5 of 355 evaluation clips (1.4%)**: five `spodov` and zero
+`Spilopelia chinensis`. The fit split contains six clips across the two
+labels (five and one, respectively). The published results score the two
+labels separately, so predicting the other label for the same species can
+count as an error. No species-level remapping was applied to those results.
+
 The 710 clips form a regression reference. Final iNat evaluation requires a
 confirmed held-out set and independent fit data. Freeze T before evaluation.
 
