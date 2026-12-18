@@ -35,7 +35,7 @@
 #define POWER_MONITOR_ENABLED     1
 
 // Default INA219 I2C address.
-#define INA219_ADDRESS            0x40
+#define INA219_I2C_ADDRESS            0x40
 
 // Minimum time between power measurements.
 #define POWER_READ_INTERVAL_MS    5000
