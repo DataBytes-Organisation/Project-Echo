@@ -2,10 +2,9 @@
 
 FILE=/root/.config/gcloud/application_default_credentials.json
 if [ -f "$FILE" ]; then
-    echo "$FILE exists so skipping gcloud authentication"
-else 
-    echo "$FILE does not exist."
-    gcloud auth application-default login
+    echo "GCP credentials found"
+else
+    echo "No GCP credentials, skipping login"
 fi
 
 python echo_engine.py

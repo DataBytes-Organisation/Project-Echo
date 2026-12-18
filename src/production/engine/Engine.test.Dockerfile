@@ -74,6 +74,7 @@ COPY ./echo_engine.json ./
 COPY ./echo_credentials.json ./
 COPY ./helpers ./helpers
 COPY ./inference_wrapper ./inference_wrapper
+COPY ./models/efficientnetv2 ./models/efficientnetv2
 
 # Setup GCloud config dir
 RUN mkdir -p /root/.config/gcloud/

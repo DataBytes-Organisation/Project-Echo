@@ -64,11 +64,11 @@ def _build_detection_query(
 
     if lat is not None and lon is not None and radius_km is not None:
         delta_deg = radius_km / 111.0
-        query["microphoneLLA.latitude"] = {
+        query["microphoneLLA.0"] = {
             "$gte": lat - delta_deg,
             "$lte": lat + delta_deg,
         }
-        query["microphoneLLA.longitude"] = {
+        query["microphoneLLA.1"] = {
             "$gte": lon - delta_deg,
             "$lte": lon + delta_deg,
         }

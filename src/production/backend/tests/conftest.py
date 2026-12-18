@@ -28,7 +28,7 @@ os.environ.setdefault(
 )
 os.environ.setdefault("JWT_SECRET", "c2.3-test-only-jwt-secret")
 # Keep engine webhook open for local API tests unless a test opts in.
-os.environ.setdefault("ENGINE_API_KEY", "")
+os.environ["ENGINE_API_KEY"] = ""
 # fastapi-mail ConnectionConfig rejects None; provide harmless placeholders.
 os.environ.setdefault("MAIL_USERNAME", "c23-mock@example.com")
 os.environ.setdefault("MAIL_PASSWORD", "c23-mock-password")

@@ -19,8 +19,15 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Copy and install requirements
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt 
+COPY requirements.txt requirements-test.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Test-only dependencies (mongomock, httpx) so `pytest` runs inside the
+# container. Set INSTALL_TEST_DEPS=false to build a lean production image.
+ARG INSTALL_TEST_DEPS=true
+RUN if [ "$INSTALL_TEST_DEPS" = "true" ]; then \
+		pip install --no-cache-dir -r requirements-test.txt; \
+	fi
 
 
 # Runtime stage - slim final image

@@ -1,0 +1,48 @@
+name: HMI Tests
+
+# Runs the HMI test suites on every pull request into main.
+#
+# Deliberately not path filtered. A required check that is skipped on pull
+# requests which do not touch the filtered paths never reports a result, and
+# those pull requests then cannot be merged.
+#
+# Kept separate from docker-image.yml on purpose. That workflow builds the full
+# container stack and takes about ten minutes, so a failure there is ambiguous.
+# This job installs and runs the suites only, so a red result has one meaning.
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+defaults:
+  run:
+    working-directory: src/production/hmi/ui
+
+jobs:
+  test:
+    name: HMI unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # Matches the node:22-alpine base image in HMI.Dockerfile.
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/production/hmi/ui/package-lock.json
+
+      # npm ci installs from the lockfile and does not depend on any
+      # node_modules directory being present in the checkout.
+      - name: Install dependencies
+        run: npm ci
+
+      # node --test for the .mjs suites, then jest. See the test scripts in
+      # src/production/hmi/ui/package.json.
+      - name: Run test suites
+        run: npm test

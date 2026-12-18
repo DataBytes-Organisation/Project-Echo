@@ -7,14 +7,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.9"
+          python-version: "3.12"
 
       - name: Install linter
         run: python -m pip install ruff
@@ -25,4 +25,4 @@ jobs:
             ${{ github.event.pull_request.base.sha }} \
             ${{ github.event.pull_request.head.sha }} \
             -- 'src/production/backend/*.py' 'src/production/backend/**/*.py' \
-            | xargs -0 -r ruff check --select E9,F63,F7,F82
+            | xargs -0 -r ruff check --select E9,F63,F7,F82 --target-version py39

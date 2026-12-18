@@ -281,7 +281,7 @@ class TestIoTStartupOrder(unittest.TestCase):
         engine = EchoEngine()
         call_order = []
 
-        engine.gcp_load_species_list = MagicMock(
+        engine.load_species_list = MagicMock(
             side_effect=lambda: (call_order.append("class_names"), ["species"])[1]
         )
         engine.start_iot_mqtt_listener = MagicMock(
@@ -299,7 +299,7 @@ class TestIoTStartupOrder(unittest.TestCase):
         engine = EchoEngine()
         call_order = []
 
-        engine.gcp_load_species_list = MagicMock(
+        engine.load_species_list = MagicMock(
             side_effect=lambda: (
                 call_order.append("class_names"),
                 ["species"]
@@ -316,6 +316,25 @@ class TestIoTStartupOrder(unittest.TestCase):
             call_order,
             ["class_names", "iot_listener"]
         )
+
+
+class TestSpeciesListWithoutGCP(unittest.TestCase):
+    """Load species names without GCP for EfficientNetV2."""
+
+    def test_efficientnet_species_list_does_not_call_gcp(self):
+        engine = EchoEngine()
+        engine.eff_class_mapping = {"index_to_label": {"0": "Species A", "1": "Species B"}}
+        engine.gcp_load_species_list = MagicMock()
+
+        self.assertEqual(engine.load_species_list(), ["Species A", "Species B"])
+        engine.gcp_load_species_list.assert_not_called()
+
+    def test_legacy_model_falls_back_to_gcp(self):
+        engine = EchoEngine()
+        engine.eff_class_mapping = None
+        engine.gcp_load_species_list = MagicMock(return_value=["Legacy species"])
+
+        self.assertEqual(engine.load_species_list(), ["Legacy species"])
 
 
 if __name__ == "__main__":

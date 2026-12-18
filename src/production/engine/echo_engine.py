@@ -330,6 +330,13 @@ class EchoEngine():
 
         return result
 
+    # Load species names from class_mapping.json, or from GCP for the old model
+    def load_species_list(self):
+        if self.eff_class_mapping is not None:
+            index_to_label = self.eff_class_mapping["index_to_label"]
+            return [index_to_label[str(i)] for i in range(len(index_to_label))]
+        return self.gcp_load_species_list()
+
 
     ########################################################################################
     # Function to predict class and probability given a prediction
@@ -1645,8 +1652,8 @@ class EchoEngine():
         print(f'Subscribing to MQTT: {self.config["MQTT_CLIENT_URL"]} {self.config["MQTT_PUBLISH_URL"]}')
         client.subscribe(self.config['MQTT_PUBLISH_URL'])
 
-        print("Retrieving species names from GCP")
-        self.class_names = self.gcp_load_species_list()
+        print("Loading species names")
+        self.class_names = self.load_species_list()
 
         for cs in self.class_names:
             print(f" class name {cs}")

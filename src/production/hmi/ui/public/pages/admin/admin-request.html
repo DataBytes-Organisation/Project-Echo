@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Echo Admin</title>
+
+  <link rel="shortcut icon" type="image/png" href="/assets/images/admin/logos/favicon.png" />
+  <link type="text/css" rel="stylesheet" href="/vendor/admin/styles.min.css" />
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+
+  <script type="text/javascript" src="https://kit.fontawesome.com/8aa980d912.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+
+  <!-- Requests Page Styling -->
+  <link type="text/css" rel="stylesheet" href="/assets/styles/requests.css">
+
+  <!-- jQuery -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.6/moment.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+  <script type="text/javascript" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="/shared/admin/admin-layout.js" defer></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/simplebar@latest/dist/simplebar.css" />
+  <script src="https://cdn.jsdelivr.net/npm/simplebar@latest/dist/simplebar.min.js"></script>
+
+  <!-- Shared admin page state -->
+  <script type="text/javascript" src="/shared/admin/admin-page-state.js"></script>
+
+  <!-- axios has to load before the modules below - routes.js grabs window.axios
+       as soon as it evaluates, so this one can't be deferred -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<body>
+  <!-- Body Wrapper -->
+  <div
+    class="page-wrapper"
+    id="main-wrapper"
+    data-layout="vertical"
+    data-navbarbg="skin6"
+    data-sidebartype="full"
+    data-sidebar-position="fixed"
+    data-header-position="fixed"
+  >
+    <!-- Sidebar Start -->
+    <div id="sidebar"></div>
+    <!-- Sidebar End -->
+
+    <!-- Main wrapper -->
+    <div class="body-wrapper">
+      <div id="header"></div>
+
+      <div class="container-fluid">
+        <div class="admin-page-status">
+          <div class="admin-error-banner d-none" role="alert" aria-live="polite">
+            <div class="admin-error-banner__content">
+              <i class="ti ti-alert-circle"></i>
+              <span>Something went wrong while loading this page.</span>
+            </div>
+            <button type="button" class="admin-error-banner__dismiss" aria-label="Dismiss error message">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+
+          <div class="admin-loading-spinner d-none" role="status" aria-live="polite">
+            <div class="spinner-border text-danger" aria-hidden="true"></div>
+            <span class="admin-loading-spinner__text">Loading...</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="screen-content">
+              <h1>REQUESTS</h1>
+
+              <div class="screen-user">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Request ID</th>
+                      <th>Username</th>
+                      <th>Animal</th>
+                      <th>Requesting To Change</th>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Reason</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="data-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="footer"></div>
+    </div>
+  </div>
+
+
+  <script type="module">
+    // pulling these in so we're using the shared retry-capable client instead of
+    // rolling our own fetch calls here - matches what map.js already does
+    import { retrieveAdminRequests, updateRequestStatus, updateConservationStatus } from "/shared/http/routes.js";
+    import { getApiErrorMessage } from "/shared/ui/hmi-utils.js";
+
+    const pageState = createAdminPageState();
+    pageState.resetPageState();
+
+    function createDropdown(requestId, animal, modified) {
+      const dropdown = document.createElement('div');
+      dropdown.classList.add('dropdown');
+
+      const button = document.createElement('button');
+      button.textContent = 'Pending';
+      dropdown.appendChild(button);
+
+      const options = document.createElement('div');
+      options.classList.add('dropdown-options');
+
+      // requestId, animal and modified are stored user input. Setting them with
+      // setAttribute keeps a value containing a quote or a tag inside the attribute
+      // instead of letting it close the tag and inject markup.
+      const approve = document.createElement('button');
+      approve.className = 'approve-btn';
+      approve.setAttribute('data-request-id', requestId ?? '');
+      approve.setAttribute('data-animal', animal ?? '');
+      approve.setAttribute('data-to', modified ?? '');
+      approve.textContent = 'Approve';
+      options.appendChild(approve);
+
+      const deny = document.createElement('button');
+      deny.className = 'deny-btn';
+      deny.setAttribute('data-request-id', requestId ?? '');
+      deny.textContent = 'Deny';
+      options.appendChild(deny);
+
+      dropdown.appendChild(options);
+
+      return dropdown;
+    }
+
+    const dataBody = document.getElementById('data-body');
+
+    function clearTable() {
+      dataBody.innerHTML = '';
+    }
+
+    async function updateTable() {
+      pageState.hideError();
+      pageState.showLoading();
+
+      try {
+        clearTable();
+
+        const response = await retrieveAdminRequests();
+        const data = response.data;
+
+        // /api/requests 302s to the dashboard when the session has expired, and
+        // axios follows redirects - so a 2xx here can still be an HTML page rather
+        // than the array we asked for. Without this check the raw TypeError from
+        // data.forEach ends up in front of the user.
+        if (!Array.isArray(data)) {
+          throw new Error('Your session has expired. Please sign in again.');
+        }
+
+        data.forEach(item => {
+          const row = document.createElement('tr');
+
+          // Every value below is stored user input coming back from the API, so it is
+          // written with textContent and setAttribute rather than interpolated into
+          // innerHTML. A username or animal name containing markup is now shown as
+          // text instead of being parsed. Only admins load this page.
+          const cell = value => {
+            const td = document.createElement('td');
+            td.textContent = value ?? '';
+            return td;
+          };
+
+          const username = item.username ?? '';
+
+          row.appendChild(cell(item._id));
+
+          const userCell = document.createElement('td');
+          const dropdown = document.createElement('div');
+          dropdown.className = 'dropdown';
+
+          const toggle = document.createElement('button');
+          toggle.className = 'dropdown-toggle btn-small';
+          toggle.setAttribute('data-user-id', username);
+          toggle.textContent = username;
+          dropdown.appendChild(toggle);
+
+          const menu = document.createElement('div');
+          menu.className = 'dropdown-menu';
+          menu.style.display = 'none';
+
+          [['suspend-btn', 'Suspend'], ['ban-btn', 'Ban']].forEach(([cls, label]) => {
+            const action = document.createElement('button');
+            action.className = 'dropdown-item ' + cls;
+            action.setAttribute('data-user-id', username);
+            action.textContent = label;
+            menu.appendChild(action);
+          });
+
+          dropdown.appendChild(menu);
+          userCell.appendChild(dropdown);
+          row.appendChild(userCell);
+
+          row.appendChild(cell(item.animal));
+          row.appendChild(cell(item.requestingToChange));
+          row.appendChild(cell(item.initial));
+          row.appendChild(cell(item.modified));
+          row.appendChild(cell(item.source));
+          row.appendChild(cell(item.date));
+          row.appendChild(document.createElement('td'));
+
+          dataBody.appendChild(row);
+
+          const statusCell = row.querySelector('td:last-child');
+
+          if (item.status === 'pending') {
+            const dropdown = createDropdown(item._id, item.animal, item.modified);
+            statusCell.appendChild(dropdown);
+          } else {
+            statusCell.textContent = item.status;
+          }
+        });
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        pageState.showError(getApiErrorMessage(error, "Failed to load requests. Please try again."));
+      } finally {
+        pageState.hideLoading();
+      }
+    }
+
+    updateTable();
+
+    // Close dropdowns when clicking elsewhere
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.dropdown')) {
+        document.querySelectorAll('.dropdown-menu').forEach(function (element) {
+          element.style.display = 'none';
+        });
+      }
+    }, true);
+
+    dataBody.addEventListener('click', async event => {
+      const target = event.target;
+      const requestId = target.getAttribute('data-request-id');
+      const animal = target.getAttribute('data-animal');
+      const modified = target.getAttribute('data-to');
+
+      if (target.classList.contains('dropdown-toggle')) {
+        const dropdownMenu = target.nextElementSibling;
+        dropdownMenu.style.display = dropdownMenu.style.display === 'none' ? 'block' : 'none';
+        return;
+      }
+
+      if (target.classList.contains('dropdown-item')) {
+        const userId = target.getAttribute('data-user-id');
+
+        if (target.classList.contains('suspend-btn')) {
+          console.log("Suspended ", userId);
+          // TODO: suspend user logic
+        } else if (target.classList.contains('ban-btn')) {
+          console.log("Banned ", userId);
+          // TODO: ban user logic
+        }
+
+        target.closest('.dropdown-menu').style.display = 'none';
+        return;
+      }
+
+      if (target.classList.contains('approve-btn')) {
+        pageState.hideError();
+        pageState.showLoading();
+
+        try {
+          console.log(`Approving request...`);
+          console.log("Request ID select:   ", requestId);
+          console.log("Changing status to:  ", modified);
+
+          await updateConservationStatus(animal, modified);
+          await updateRequestStatus(requestId, 'approved');
+
+          clearTable();
+          await updateTable();
+
+        } catch (error) {
+          console.error('Error updating request status:', error);
+          pageState.showError(getApiErrorMessage(error, "Failed to approve request."));
+        } finally {
+          pageState.hideLoading();
+        }
+
+        return;
+      }
+
+      if (target.classList.contains('deny-btn')) {
+        pageState.hideError();
+        pageState.showLoading();
+
+        try {
+          console.log(`Denying request...`);
+          console.log("Request ID select:   ", requestId);
+
+          await updateRequestStatus(requestId, 'denied');
+
+          clearTable();
+          await updateTable();
+
+        } catch (error) {
+          console.error('Error updating request status:', error);
+          pageState.showError(getApiErrorMessage(error, "Failed to deny request."));
+        } finally {
+          pageState.hideLoading();
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
