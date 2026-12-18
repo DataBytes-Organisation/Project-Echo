@@ -175,6 +175,7 @@ function createApp(dependencies = {}) {
   require('./routes/user.routes')(app);
   require('./routes/map.routes')(app);
   require('./routes/detection-review.routes')(app);
+  require('./routes/dashboard.routes')(app);
   // Sensor-specific routes must stay before the broad /sensors proxy.
   require('./routes/sensor.routes')(app, { apiBaseUrl });
 

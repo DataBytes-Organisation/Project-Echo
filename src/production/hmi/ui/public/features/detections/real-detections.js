@@ -119,15 +119,20 @@ export async function loadRealDetections(hmiState) {
       hmiState.realDetectionFitted = true;
     }
 
-    status.textContent = invalid
-      ? "Some detections have invalid microphone coordinates and cannot be shown."
-      : ids.size
-        ? `${ids.size} real-device detection${ids.size === 1 ? "" : "s"} loaded.`
-        : "No real-device detections found.";
-    applyDetectionSourceFilter(
-      hmiState,
-      hmiState.detectionSourceFilter || DETECTION_SOURCE_FILTERS.ALL,
-    );
+
+const loadedMessage = ids.size
+  ? `${ids.size} real-device detection${ids.size === 1 ? "" : "s"} loaded.`
+  : "No real-device detections found.";
+
+status.textContent = invalid
+  ? `${ids.size ? loadedMessage : "No real-device detections displayed."} ${invalid} detection${invalid === 1 ? "" : "s"} skipped due to invalid microphone coordinates.`
+  : loadedMessage;
+
+applyDetectionSourceFilter(
+  hmiState,
+  hmiState.detectionSourceFilter || DETECTION_SOURCE_FILTERS.ALL,
+);
+
   } catch (error) {
     if (
       request !== hmiState.realDetectionRequest
