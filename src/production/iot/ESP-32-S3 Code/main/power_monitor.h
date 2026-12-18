@@ -21,7 +21,7 @@ struct PowerStatus {
 };
 
 // ---------------- Monitoring state ----------------
-static Adafruit_INA219 g_ina219(INA219_ADDRESS);
+static Adafruit_INA219 g_ina219(INA219_I2C_ADDRESS);
 static bool g_powerMonitorAvailable = false;
 static PowerStatus g_powerStatus;
 static uint32_t g_lastPowerReadMs = 0;
