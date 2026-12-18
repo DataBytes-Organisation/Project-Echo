@@ -438,7 +438,7 @@ void setup() {
     Serial.println("[i2c] Bus initialised");
 
     startBatteryMonitor();    //startBatteryMonitor() calls initBatteryMonitor() which initialises the MAX17048
-    startPowerMonitor();      //startPowerMonitor() calls initPowerMonitor() which initialises the INA219
+    startPowerMonitor();      //initialise and calibrate the INA219 power monitor
   } else {
     Serial.println("[i2c] Bus initialisation failed");
   }
