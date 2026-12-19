@@ -718,3 +718,54 @@ test("switching the source filter refetches without duplicating layers", async (
   assert.equal(hmi.basemap.layers.length, 1);
   assert.equal(hmi.basemap.controls.length, 0);
 });
+
+
+test("mixed valid and invalid detections show accurate counts", async () => {
+  const hmi = state();
+  result = {
+    data: [
+      record,
+      objectRecord,
+      { ...record, _id: "invalid-1", microphoneLLA: null },
+      { ...record, _id: "invalid-2", microphoneLLA: [91, 0, 0] },
+    ],
+  };
+
+  await detections.loadRealDetections(hmi);
+
+  assert.equal(
+    hmi.realDetectionLayer.getSource().getFeatures().length,
+    2
+  );
+
+  assert.equal(
+    hmi.realDetectionStatus.textContent,
+    "2 real-device detections loaded. 2 detections skipped due to invalid microphone coordinates."
+  );
+});
+
+test("all invalid detections show a warning under the real-device filter", async () => {
+  const hmi = {
+    ...state(),
+    detectionSourceFilter: "real",
+  };
+
+  result = {
+    data: [
+      { ...record, _id: "invalid-1", microphoneLLA: null },
+      { ...record, _id: "invalid-2", microphoneLLA: [91, 0, 0] },
+    ],
+  };
+
+  await detections.loadRealDetections(hmi);
+
+  assert.equal(
+    hmi.realDetectionLayer.getSource().getFeatures().length,
+    0
+  );
+
+  assert.equal(
+    hmi.realDetectionStatus.textContent,
+    "No real-device detections displayed. 2 detections skipped due to invalid microphone coordinates."
+  );
+});

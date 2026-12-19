@@ -16,16 +16,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from zipfile import ZipFile
 
-import librosa
 import numpy as np
-from ai_edge_litert.interpreter import Interpreter
-from scipy.optimize import brentq, minimize_scalar
-from scipy.special import logsumexp, softmax
-
-from src.prototypes.engine.benchmarking.calibration_quant_benchmark import (
-    brier_score,
-    expected_calibration_error,
-)
+from .calibration import _fit_temperature as fit_temperature, _metrics as metrics
 
 HERE = Path(__file__).resolve().parent
 ENGINE_DIR = HERE.parents[3] / "production" / "engine"
@@ -89,6 +81,9 @@ def load_splits():
 
 
 def load_model(engine_dir):
+    import librosa
+    from ai_edge_litert.interpreter import Interpreter
+
     model_dir = engine_dir / "models" / "efficientnetv2"
     model_path = model_dir / "efficientnetv2_project_echo.tflite"
     if checksum(model_path) != MODEL_SHA:
@@ -146,53 +141,6 @@ def score_clips(archive, rows, model, split):
         if index % 100 == 0 or index == len(rows):
             print(f"Scored {split} clips: {index}/{len(rows)}", flush=True)
     return np.stack(logits), np.asarray(labels, dtype=int)
-
-
-def fit_temperature(logits, labels):
-    # Negative log-likelihood is convex in the inverse temperature.
-    centered = logits - logits.max(axis=1, keepdims=True)
-    truth = centered[np.arange(labels.size), labels]
-
-    def derivative(inverse_t):
-        probabilities = softmax(centered * inverse_t, axis=1)
-        return float(np.mean((probabilities * centered).sum(axis=1) - truth))
-
-    if derivative(0.0) >= 0:
-        raise ValueError("Fit NLL has no finite optimum for positive T")
-    upper = 1.0
-    while derivative(upper) < 0:
-        upper *= 2.0
-        if upper > 128.0:
-            raise ValueError("Fit NLL did not have a resolved finite optimum")
-    temperature = 1.0 / brentq(derivative, 0.0, upper, xtol=1e-12)
-
-    def nll_at_log_temperature(log_t):
-        inverse_t = np.exp(-log_t)
-        return float(np.mean(logsumexp(centered * inverse_t, axis=1) - truth * inverse_t))
-
-    check = minimize_scalar(
-        nll_at_log_temperature, bounds=(-4.0, 4.0), method="bounded", options={"xatol": 1e-11}
-    )
-    if not check.success or not np.isclose(np.exp(check.x), temperature, rtol=1e-6):
-        raise ValueError("The two NLL optimizers disagree on T")
-    return temperature
-
-
-def metrics(logits, labels, temperature):
-    scaled = logits / temperature
-    probabilities = softmax(scaled, axis=1)
-    predictions = probabilities.argmax(axis=1)
-    if not np.array_equal(predictions, logits.argmax(axis=1)):
-        raise ValueError("Temperature scaling unexpectedly changed Top-1 predictions")
-    correct = predictions == labels
-    return {
-        "ece": float(expected_calibration_error(probabilities, labels, N_BINS)),
-        "accuracy": float(correct.mean()),
-        "correct": int(correct.sum()),
-        "mean_confidence": float(probabilities.max(axis=1).mean()),
-        "brier": float(brier_score(probabilities, labels)),
-        "nll": float(np.mean(logsumexp(scaled, axis=1) - scaled[np.arange(labels.size), labels])),
-    }
 
 
 def summarize(logits, labels, temperature):
