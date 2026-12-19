@@ -2,6 +2,8 @@
 
 This is the model the Engine uses right now to classify animal sounds.
 
+> **It doesn't work on real recordings.** On 3,637 iNaturalist recordings from Victoria, covering 40 species it was trained on, its first guess was right 3.0% of the time. Please don't quote the older 87% or 96% figures as its real accuracy, and treat this model as a baseline only.
+
 ## The basics
 
 The model file is `efficientnetv2_project_echo.tflite` (about 85 MB) in this folder. The Engine loads it when `ACTIVE_INFERENCE_MODEL` in `echo_engine.json` is set to `efficientnetv2_tflite`, which is the default.
@@ -26,14 +28,44 @@ The list of which files ended up in train and which in test was never saved.
 
 ## How accurate is it?
 
-We found two different numbers:
+### On real recordings
+
+In December 2026, Jack tested the model on research-grade iNaturalist recordings from Victoria, which means the iNaturalist community agreed on the species. He took the loudest 5 seconds of each recording at 32 kHz and ran it through the Engine's own preprocessing and this TFLite file. The full method, scripts and report are in `docs/research/RealWorldEvaluation/`.
+
+| Measure | Result |
+|---|---|
+| Clips scored | 3,637 (40 species the model knows) |
+| Top-1 | 3.0% (108 clips) |
+| Top-5 | 12.5% |
+| Top-1 by chance (1 in 123) | 0.8% |
+| Species with 0% top-1 | 29 of 40 |
+
+Three things stand out:
+
+- **Most predictions land on the same five labels.** 87.4% of first guesses were `spodov`, `sheowl`, `jabwar`, `wiltur` or `brant`.
+- **High confidence doesn't help.** 731 clips (20.1%) scored 0.70 or more, which is the HMI's display threshold, and only 5.9% of those were right. At 0.80 it was 7.0%.
+- **Many common Victorian birds are missing.** The dataset has 138 species, and only 40 of them match a label in the model.
+
+Jack's report scores `spodov` and `Spilopelia chinensis` separately, so 27 Spotted Dove clips predicted as `spodov` count as wrong. That doesn't change the picture.
+
+### On the older test sets
 
 - **87.2%** (macro F1 0.843) on the original 1,732-file test set. This comes from `_trained_models/training_metrics.json` next to the training notebook.
 - **95.52%** top-1 (98.10% top-3) on 737 files. This is the "96%" that gets quoted. It comes from Praveen's T2 re-evaluation in `src/prototypes/engine/evaluation/`.
 
-We don't think either number should be taken at face value yet. Since the original test list wasn't saved, Praveen had to rebuild it by re-running the split, so some of those 737 files might have been in the training set. Also, the files are short segments cut from longer recordings, and the split was done per segment, so pieces of the same recording can end up in both train and test. That usually makes the accuracy look better than it really is.
+These numbers don't tell us how the model does on new recordings:
 
-Testing on recordings the model has never seen at all is still to do (WS4).
+- Most of the files are short segments cut from longer recordings, and the split was done per segment. Pieces of the same recording can end up in both train and test.
+- The original test list wasn't saved, so Praveen had to rebuild it by re-running the split. Some of the 737 files might have been in the training set.
+
+### Why we think it fails
+
+The model has probably learned the format of the clips instead of the animal sounds. In the 737-file list (`heldout_manifest.csv`):
+
+- 662 files are segments of 2 seconds or less, so they always get padded with silence.
+- All 50 files for the five eBird labels are Xeno-canto recordings that weren't cut into segments.
+
+So "no silence at the end" may be enough for the model to pick one of those five labels, and most real recordings have no silence at the end. We haven't confirmed this against the training data, because we don't have access to it.
 
 ## The labels
 
@@ -50,6 +82,6 @@ Testing on recordings the model has never seen at all is still to do (WS4).
 ## Things to watch out for
 
 - **Spotted Dove appears twice**, as `spodov` and as `Spilopelia chinensis`. So there are really 122 species, not 123. When you score the model, count both labels as the same species.
-- **The confidence scores aren't calibrated yet** (WS3), so a high confidence doesn't necessarily mean the prediction is right.
-- **The IoT device currently records 3 s at 16 kHz.** We haven't measured how much accuracy that costs yet (WS4).
+- **The confidence scores aren't calibrated** (WS3). On real recordings, temperature scaling found no usable temperature, because the model is wrong too often. Don't use confidence to filter its predictions.
+- **The IoT firmware on `main` still records 3 s at 16 kHz.** The IoT team is moving it to 5 s at 32 kHz, which is what this model expects.
 - **`echo_engine.json` still has settings from an older pipeline** (48 kHz, `AUDIO_WINDOW`) that this model doesn't use. Don't rely on those.
