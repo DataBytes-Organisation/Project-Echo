@@ -384,3 +384,40 @@ test("movement markers keep a blank source line while detection markers state th
   assert.match(source, /if \(values\.isAnimalMovement\) \{\s*\n\s*const sourceEl = document\.getElementById\("markup_source"\);\s*\n\s*if \(sourceEl\) sourceEl\.innerText = "";/);
   assert.match(source, /setDetectionSourceDetail\(values\.sourceType \|\| "unknown"\)/);
 });
+
+
+test("source filtering preserves invalid-coordinate warnings", () => {
+  const hmi = makeHmi();
+
+  const warning =
+    "No real-device detections displayed. 3 detections skipped due to invalid microphone coordinates.";
+
+  hmi.realDetectionStatus.textContent = warning;
+
+  for (const mode of ["real", "simulator", "all", "real"]) {
+    filter.applyDetectionSourceFilter(hmi, mode);
+
+    assert.equal(
+      hmi.realDetectionStatus.textContent,
+      warning
+    );
+  }
+});
+
+test("source filtering preserves real-device loading and error messages", () => {
+  const hmi = makeHmi();
+
+  for (const message of [
+    "Loading real-device detections…",
+    "Unable to load detections. Please try again.",
+  ]) {
+    hmi.realDetectionStatus.textContent = message;
+
+    filter.applyDetectionSourceFilter(hmi, "real");
+
+    assert.equal(
+      hmi.realDetectionStatus.textContent,
+      message
+    );
+  }
+});

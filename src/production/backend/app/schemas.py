@@ -1,5 +1,6 @@
 ## app.schemas.py
 from datetime import datetime
+import math
 from typing import Optional, List, Dict, Any, Literal
 from pydantic import BaseModel, Field, validator, constr, conlist, condecimal, root_validator
 from bson.objectid import ObjectId
@@ -25,9 +26,37 @@ class PyObjectId(ObjectId):
 class LLA(BaseModel):
     """A geographic position used by Engine and HMI event contracts."""
 
-    latitude: float
-    longitude: float
+    latitude: float  # Degrees, -90 to 90
+    longitude: float  # Degrees, -180 to 180
     altitude: float
+
+    @validator("latitude", pre=True)
+    def _check_latitude(cls, value):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not -90 <= value <= 90):
+            raise ValueError("latitude must be a finite number between -90 and 90.")
+        return float(value)
+
+    @validator("longitude", pre=True)
+    def _check_longitude(cls, value):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not -180 <= value <= 180):
+            raise ValueError("longitude must be a finite number between -180 and 180.")
+        return float(value)
+
+    @validator("altitude", pre=True)
+    def _check_altitude(cls, value):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value)):
+            raise ValueError("altitude must be a finite number.")
+        return float(value)
+
+
+def _coerce_lla(value):
+    # Tolerant reader: legacy [lat, lon, alt] lists become LLA objects.
+    if isinstance(value, (list, tuple)) and len(value) == 3:
+        return {"latitude": value[0], "longitude": value[1], "altitude": value[2]}
+    return value
 
 
 # Schema to validate event data with input fields like sensorId, location, etc.
@@ -44,6 +73,10 @@ class EventSchema(BaseModel):
     confidence: float = Field(ge=0, le=100) # Confidence value between 0 and 100
     sampleRate: int  # Audio sample rate
     source_model: str = "unknown" # Model used for prediction
+
+    @validator("microphoneLLA", "animalEstLLA", "animalTrueLLA", pre=True)
+    def _coerce_lla_fields(cls, value):
+        return _coerce_lla(value)
 
     @root_validator(pre=True)
     def normalize_payload(cls, values):
