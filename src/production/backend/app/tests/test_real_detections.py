@@ -15,6 +15,8 @@ from pydantic import ValidationError
 with patch("pymongo.MongoClient", return_value=MagicMock()):
     from app import schemas, serializers, detections as service
     from app.routers import engine, hmi, detections
+    from app.services import event_ingestion
+from app.exceptions import DetectionNotFoundError
 from app.errors import (
     StandardizeErrorResponseMiddleware, http_exception_handler,
     validation_exception_handler, unhandled_exception_handler,
@@ -121,6 +123,7 @@ class RealDetectionTests(unittest.TestCase):
         collections["detections"] = self.detections = MemoryCollection(collections)
         for target, name, value in [
             (engine, "Events", self.events), (hmi, "Events", self.events),
+            (event_ingestion, "Events", self.events),
             (service, "Detections", self.detections),
             (detections, "enforce_and_consume", lambda *args, **kwargs: None),
             (hmi, "enforce_and_consume", lambda *args, **kwargs: None),
@@ -147,23 +150,40 @@ class RealDetectionTests(unittest.TestCase):
         self.client = TestClient(app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
 
+    def post_event(self, payload):
+        """POST to the engine and read the stored event back the way the HMI serializes it.
+
+        /engine/event returns only {"status", "eventId"} (Event API contract),
+        so the record itself is loaded from the fake collection by its id.
+        """
+        created = self.client.post("/engine/event", json=payload)
+        self.assertEqual(created.status_code, 201, created.text)
+        body = created.json()
+        self.assertEqual(body["status"], "success")
+        doc = self.events.find_one({"_id": ObjectId(body["eventId"])})
+        self.assertIsNotNone(doc, "event was not persisted")
+        return serializers.eventEntity(doc)
+
     def assert_contract(self, record):
         for key in ("sourceType", "species", "confidence", "sensorId"):
             self.assertEqual(record.get(key), PAYLOAD[key], key)
-        self.assertIn("2026-08-06T10:30:00", record["timestamp"])
+        timestamp = record["timestamp"]
+        if not isinstance(timestamp, str):  # serializer output before JSON encoding
+            timestamp = timestamp.isoformat()
+        self.assertIn("2026-08-06T10:30:00", timestamp)
         self.assertEqual(
             (record["microphoneLLA"]["latitude"], record["microphoneLLA"]["longitude"],
              record["microphoneLLA"]["altitude"]),
             tuple(PAYLOAD["microphoneLLA"]))
 
     def test_engine_ingest_is_persisted_once_and_readable_only_through_authenticated_hmi(self):
-        created = self.client.post("/engine/event", json=PAYLOAD)
-        self.assertEqual(created.status_code, 201, created.text)
-        self.assert_contract(created.json())
+        record = self.post_event(PAYLOAD)
+        self.assert_contract(record)
         self.assertEqual(len(self.events.documents), 1)
         self.assertEqual(len(self.detections.documents), 0)
         # Engine events must not leak through the unauthenticated detection API.
-        self.assertIsNone(service.get_detection(created.json()["_id"]))
+        with self.assertRaises(DetectionNotFoundError):
+            service.get_detection(record["_id"])
         listing = self.client.get("/detections")
         self.assertEqual(listing.status_code, 200, listing.text)
         self.assertEqual(listing.json()["total"], 0)
@@ -172,6 +192,14 @@ class RealDetectionTests(unittest.TestCase):
         listing = self.client.get("/hmi/detections", headers={"Authorization": "Bearer session-jwt"})
         self.assertEqual(listing.status_code, 200, listing.text)
         self.assert_contract(listing.json()[0])
+
+    def assert_manual_detection(self, record):
+        # /detections uses DetectionCreate, which is deliberately decoupled from
+        # EventSchema (see schemas.py): no sourceType, LLA stays a 3-float list.
+        for key in ("species", "confidence", "sensorId"):
+            self.assertEqual(record.get(key), PAYLOAD[key], key)
+        self.assertNotIn("sourceType", record)
+        self.assertEqual(record["microphoneLLA"], PAYLOAD["microphoneLLA"])
 
     def test_source_and_real_microphone_validation_rejects_bad_input_before_persistence(self):
         invalid = [None, [], [1, 2], [1, 2, 3, 4], ["1", 2, 3], [True, 2, 3],
@@ -182,24 +210,27 @@ class RealDetectionTests(unittest.TestCase):
                 schemas.EventSchema(**{**PAYLOAD, "microphoneLLA": lla})
         for source in ("simulated", "REAL", "untrusted"):
             with self.subTest(source=source), self.assertRaises(ValidationError):
-                schemas.DetectionCreate(**{**PAYLOAD, "sourceType": source})
-        for endpoint in ("/engine/event", "/detections"):
-            for data in ({key: value for key, value in PAYLOAD.items() if key != "microphoneLLA"},
-                         {**PAYLOAD, "microphoneLLA": [91, 0, 0]}):
-                response = self.client.post(endpoint, json=data)
-                self.assertEqual(response.status_code, 422)
-                self.assertEqual(response.json()["error"]["code"], "VALIDATION_ERROR")
+                schemas.EventSchema(**{**PAYLOAD, "sourceType": source})
+        for data in ({key: value for key, value in PAYLOAD.items() if key != "microphoneLLA"},
+                     {**PAYLOAD, "microphoneLLA": [91, 0, 0]}):
+            response = self.client.post("/engine/event", json=data)
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json()["error"]["code"], "VALIDATION_ERROR")
+        missing_mic = {key: value for key, value in PAYLOAD.items() if key != "microphoneLLA"}
+        response = self.client.post("/detections", json=missing_mic)
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["error"]["code"], "VALIDATION_ERROR")
         self.assertEqual(self.events.documents, [])
         self.assertEqual(self.detections.documents, [])
 
     def test_manual_and_engine_records_stay_in_their_own_read_paths(self):
         response = self.client.post("/detections", json=PAYLOAD)
         self.assertEqual(response.status_code, 200, response.text)
-        self.assert_contract(response.json())
-        self.assertEqual(self.client.post("/engine/event", json=PAYLOAD).status_code, 201)
+        self.assert_manual_detection(response.json())
+        self.post_event(PAYLOAD)
         listing = self.client.get("/detections").json()
         self.assertEqual(listing["total"], 1)
-        self.assert_contract(listing["items"][0])
+        self.assert_manual_detection(listing["items"][0])
         self.app.dependency_overrides[hmi.jwtBearer] = lambda: "session-jwt"
         hmi_items = self.client.get("/hmi/detections").json()
         self.assertEqual(len(hmi_items), 1)
@@ -256,9 +287,7 @@ class RealDetectionTests(unittest.TestCase):
                 self.assertTrue(isinstance(value, float))
 
     def test_object_lla_simulator_payload_accepted_and_returned_as_objects(self):
-        created = self.client.post("/engine/event", json=OBJECT_PAYLOAD)
-        self.assertEqual(created.status_code, 201, created.text)
-        record = created.json()
+        record = self.post_event(OBJECT_PAYLOAD)
         self.assertEqual(record["sourceType"], "simulator")
         for key in ("microphoneLLA", "animalEstLLA", "animalTrueLLA"):
             self.assertIsInstance(record[key], dict, key)
@@ -270,18 +299,14 @@ class RealDetectionTests(unittest.TestCase):
     def test_real_payload_with_null_animal_fields_accepted(self):
         payload = {**OBJECT_PAYLOAD, "sourceType": "real", "sensorId": "esp32-001",
                    "animalEstLLA": None, "animalTrueLLA": None, "animalLLAUncertainty": None}
-        created = self.client.post("/engine/event", json=payload)
-        self.assertEqual(created.status_code, 201, created.text)
-        record = created.json()
+        record = self.post_event(payload)
         self.assertIsNone(record["animalEstLLA"])
         self.assertIsNone(record["animalTrueLLA"])
         self.assertIsNone(record["animalLLAUncertainty"])
         self.assertEqual(record["microphoneLLA"]["latitude"], -37.8136)
 
     def test_legacy_array_payload_coerced_to_objects(self):
-        created = self.client.post("/engine/event", json=PAYLOAD)
-        self.assertEqual(created.status_code, 201, created.text)
-        record = created.json()
+        record = self.post_event(PAYLOAD)
         self.assertEqual(
             (record["microphoneLLA"]["latitude"], record["microphoneLLA"]["longitude"],
              record["microphoneLLA"]["altitude"]),
@@ -312,8 +337,7 @@ class RealDetectionTests(unittest.TestCase):
         self.assertEqual(self.events.documents, [])
 
     def test_real_query_and_serializer_agree_sourceless_means_simulator(self):
-        created = self.client.post("/engine/event", json=PAYLOAD)
-        self.assertEqual(created.status_code, 201, created.text)
+        self.post_event(PAYLOAD)
         sourceless = {key: value for key, value in PAYLOAD.items() if key != "sourceType"}
         sourceless["_id"] = ObjectId()
         self.events.insert_one(sourceless)
@@ -327,8 +351,7 @@ class RealDetectionTests(unittest.TestCase):
     def test_hmi_detections_response_validates_as_lla_objects(self):
         payload = {**OBJECT_PAYLOAD, "sourceType": "real", "sensorId": "esp32-001",
                    "animalEstLLA": None, "animalTrueLLA": None, "animalLLAUncertainty": None}
-        created = self.client.post("/engine/event", json=payload)
-        self.assertEqual(created.status_code, 201, created.text)
+        self.post_event(payload)
         self.app.dependency_overrides[hmi.jwtBearer] = lambda: "session-jwt"
         items = self.client.get("/hmi/detections").json()
         # TestClient enforces response_model=List[RealDetectionRead]; reaching
